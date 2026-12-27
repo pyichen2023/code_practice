@@ -16,18 +16,20 @@ public:
     IntArray2& operator=(IntArray2&&);
     int& operator()(int,int);
     friend std::ostream& operator<<(std::ostream&,const IntArray2&);
-    int Width();
-    int Height();
+    int Width() const;
+    int Height() const;
 };
 IntArray2::IntArray2(){
     width = 100;
     height = 100;
-    matrix = new int[10000];
+    matrix = new int[10000]{};
 }
 IntArray2::IntArray2(int a,int b){
+    if(a<=0 || b <= 0)
+        throw IntArray2_exception();
     width = b;
     height = a;
-    matrix = new int[a*b];
+    matrix = new int[a*b]{};
 }
 IntArray2::IntArray2(const IntArray2& a){
     width = a.width;
@@ -38,9 +40,11 @@ IntArray2::IntArray2(const IntArray2& a){
             matrix[i*width+j] = a.matrix[i*width+j];
 }
 IntArray2::IntArray2(IntArray2&& a){
-    width =  a.width;
+    width = a.width;
     height = a.height;
     matrix = a.matrix;
+    a.width = 0;
+    a.height = 0;
     a.matrix = nullptr;
 }
 IntArray2::~IntArray2(){
@@ -59,10 +63,13 @@ IntArray2& IntArray2::operator=(const IntArray2& a){
     return *this;
 }
 IntArray2& IntArray2::operator=(IntArray2&& a){
+    if(this == &a) return *this;
+    delete []this->matrix;
     width = a.width;
     height = a.height;
     matrix = a.matrix;
-    delete []matrix;
+    a.width = 0;
+    a.height = 0;
     a.matrix = nullptr;
     return *this;
 }
@@ -81,10 +88,10 @@ std::ostream& operator<<(std::ostream& out,const IntArray2& a){
      }
     return out;
 }
-int IntArray2::Height(){
+int IntArray2::Height() const{
     return height;
 }
-int IntArray2::Width(){
+int IntArray2::Width() const{
     return width;
 }
 
